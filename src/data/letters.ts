@@ -121,7 +121,7 @@ export const letters: Letter[] = [
     dotSide: 'below',
     order: 5,
     family: 'wave',
-    word: 'حُصَان',
+    word: 'حِصَان',
     wordRu: 'лошадь',
     wordEmoji: '🌾',
     ttsWord: 'حصان'
