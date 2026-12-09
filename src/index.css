@@ -1291,6 +1291,150 @@ body {
   font-size: 1.4rem;
 }
 
+.word-list__picture {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 38px;
+}
+
+.word-list__picture .word-illustration {
+  min-height: 0;
+}
+
+.word-list__picture .word-illustration__emoji {
+  font-size: 1.5rem;
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  background: #fff6e6;
+  box-shadow: inset 0 0 0 2px var(--line);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.icon-btn--danger {
+  background: #fbe3e3;
+}
+
+.field-error {
+  margin: 0;
+  color: #c86a6a;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Выбор и предпросмотр своей картинки слова */
+.image-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.image-field__preview,
+.image-field__empty {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  object-fit: contain;
+}
+
+.image-field__empty {
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  opacity: 0.5;
+}
+
+.image-field__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Список иллюстраций в админ-панели */
+.word-image-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.word-image-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.word-image-list__picture {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 48px;
+}
+
+.word-image-list__picture .word-illustration {
+  min-height: 0;
+}
+
+.word-image-list__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.word-image-list__text strong {
+  font-size: 1.2rem;
+}
+
+.word-image-list__text small {
+  color: var(--ink-mute);
+}
+
+.word-image-list__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.word-image-list__actions .btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
 .word-list__word {
   font-size: 1.3rem;
   color: var(--ink);
@@ -1383,6 +1527,25 @@ body {
   width: 78%;
   height: 78%;
   min-height: 0;
+}
+
+.word-illustration__svg,
+.word-illustration__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.word-illustration__img {
+  object-fit: contain;
+}
+
+.word-illustration__emoji {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
 }
 
 .illustration__silhouette,

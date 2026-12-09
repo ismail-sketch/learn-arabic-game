@@ -30,6 +30,8 @@ export interface CustomWord {
   meaning: string
   /** Картинка-эмодзи */
   emoji: string
+  /** Загруженная картинка (URL в Supabase Storage). Перекрывает эмодзи. */
+  imageUrl?: string
 }
 
 export interface Settings {

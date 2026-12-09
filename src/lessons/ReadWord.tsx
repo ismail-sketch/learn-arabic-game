@@ -5,6 +5,7 @@ import type { UiLang } from '../types'
 import { strings } from '../data/i18n'
 import { playClip, speakSequence, type SpeechItem } from '../lib/audio'
 import { useSpeak } from '../lib/useSpeak'
+import { useWordImages } from '../data/wordImages'
 import { BigButton } from '../components/BigButton'
 import { SpeakerButton } from '../components/SpeakerButton'
 import { WordIllustration } from '../components/WordIllustration'
@@ -31,6 +32,8 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
   const [wrong, setWrong] = useState<string | null>(null)
   const [round, setRound] = useState(0)
   const completedRef = useRef(false)
+  // Админ может заменить стандартную иллюстрацию слова своей картинкой.
+  const wordImages = useWordImages()
 
   const options = (() => {
     const distractors = shuffle(letters.filter((l) => l.id !== letter.id))
@@ -78,7 +81,7 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
             {letter.word}
           </span>
           <span className="word-stage__meaning">{letter.wordRu}</span>
-          <WordIllustration wordId={letter.id} label={letter.wordRu} />
+          <WordIllustration wordId={letter.id} label={letter.wordRu} imageUrl={wordImages[letter.id]} />
         </button>
 
         <p className="exercise__hint">{t.listenWord}</p>

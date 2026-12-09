@@ -79,6 +79,24 @@ insert into storage.buckets (id, name, public)
 values ('learning-media', 'learning-media', true)
 on conflict (id) do nothing;
 
+-- Картинки встроенных слов, загруженные админом через /api/word-images.
+-- Ключ — id буквы/слова из frontend (alif, ba, ...). Чтение идёт через
+-- Vercel API под service role, поэтому публичная политика здесь не нужна,
+-- но она не мешает и оставляет данные читаемыми для будущего редактора.
+create table if not exists public.word_images (
+  key text primary key,
+  url text not null,
+  path text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.word_images enable row level security;
+
+drop policy if exists "word images are readable" on public.word_images;
+create policy "word images are readable"
+  on public.word_images for select
+  using (true);
+
 create or replace function public.set_updated_at()
 returns trigger language plpgsql as $$
 begin

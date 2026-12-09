@@ -37,6 +37,7 @@ type Action =
   | { type: 'RESET_PROGRESS'; profileId: string }
   | { type: 'REVIEW_BATCH'; profileId: string; results: Record<string, boolean> }
   | { type: 'ADD_CUSTOM_WORD'; word: CustomWord }
+  | { type: 'SET_CUSTOM_WORD_IMAGE'; id: string; imageUrl: string }
   | { type: 'REMOVE_CUSTOM_WORD'; id: string }
   | { type: 'LOAD_STATE'; state: AppState }
 
@@ -103,6 +104,13 @@ function reducer(state: AppState, action: Action): AppState {
     }
     case 'ADD_CUSTOM_WORD':
       return { ...state, customWords: [...state.customWords, action.word] }
+    case 'SET_CUSTOM_WORD_IMAGE':
+      return {
+        ...state,
+        customWords: state.customWords.map((w) =>
+          w.id === action.id ? { ...w, imageUrl: action.imageUrl } : w
+        )
+      }
     case 'REMOVE_CUSTOM_WORD':
       return {
         ...state,
@@ -137,7 +145,8 @@ interface Ctx {
   completeLesson: (letterId: string) => void
   resetProgress: () => void
   reviewBatch: (results: Record<string, boolean>) => void
-  addCustomWord: (word: string, meaning: string, emoji: string) => void
+  addCustomWord: (word: string, meaning: string, emoji: string, imageUrl?: string) => string
+  setCustomWordImage: (id: string, imageUrl: string) => void
   removeCustomWord: (id: string) => void
 }
 
@@ -283,11 +292,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           })
         }
       },
-      addCustomWord: (word, meaning, emoji) =>
+      addCustomWord: (word, meaning, emoji, imageUrl) => {
+        const id = newId('w')
         dispatch({
           type: 'ADD_CUSTOM_WORD',
-          word: { id: newId('w'), word, meaning, emoji }
-        }),
+          word: { id, word, meaning, emoji, imageUrl }
+        })
+        return id
+      },
+      setCustomWordImage: (id, imageUrl) =>
+        dispatch({ type: 'SET_CUSTOM_WORD_IMAGE', id, imageUrl }),
       removeCustomWord: (id) => dispatch({ type: 'REMOVE_CUSTOM_WORD', id })
     }),
     [state]

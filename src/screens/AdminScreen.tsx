@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BigButton } from '../components/BigButton'
+import { WordIllustration } from '../components/WordIllustration'
+import { letters } from '../data/letters'
+import { deleteWordImage, readImageFile, uploadWordImage, useWordImages } from '../data/wordImages'
 import { useAuth } from '../state/AuthState'
 import { authRepository, type RegistrationRequest } from '../data/auth'
 
@@ -10,6 +13,54 @@ export function AdminScreen() {
   const [requests, setRequests] = useState<RegistrationRequest[]>([])
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [imageError, setImageError] = useState('')
+  const [imageBusy, setImageBusy] = useState<string | null>(null)
+  const wordImages = useWordImages()
+  const wordFileInput = useRef<HTMLInputElement | null>(null)
+  const wordFileKey = useRef<string | null>(null)
+
+  function pickWordImage(key: string) {
+    setImageError('')
+    wordFileKey.current = key
+    wordFileInput.current?.click()
+  }
+
+  async function onWordFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    const key = wordFileKey.current
+    e.target.value = ''
+    wordFileKey.current = null
+    if (!file || !key) return
+    setImageBusy(key)
+    setImageError('')
+    try {
+      const dataUrl = await readImageFile(file)
+      await uploadWordImage('word', key, dataUrl)
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : ''
+      setImageError(
+        message === 'too-large'
+          ? 'Файл больше 2 МБ'
+          : message === 'unsupported'
+            ? 'Подходят PNG, JPG или WebP'
+            : 'Не удалось загрузить картинку'
+      )
+    } finally {
+      setImageBusy(null)
+    }
+  }
+
+  async function resetWordImage(key: string) {
+    setImageBusy(key)
+    setImageError('')
+    try {
+      await deleteWordImage('word', { key })
+    } catch {
+      setImageError('Не удалось сбросить картинку')
+    } finally {
+      setImageBusy(null)
+    }
+  }
 
   async function loadRequests() {
     try { setRequests(await authRepository.requests()); setError('') }
@@ -68,7 +119,7 @@ export function AdminScreen() {
           <p><strong>Роль:</strong> admin</p>
           <p><strong>Семья:</strong> {session?.familyId ?? 'не указана'}</p>
         </div>
-        <p className="muted">Управление заявками и общим контентом будет добавлено следующим этапом.</p>
+        <p className="muted">Управление заявками семей и иллюстрациями общих слов.</p>
         <div className="card">
           <h2 className="card__title">Заявки семей</h2>
           {error && <p className="muted">{error}</p>}
@@ -93,6 +144,56 @@ export function AdminScreen() {
               <BigButton variant="ghost" disabled={busyId === item.id} onClick={() => deleteFamily(item)}>Удалить заявку</BigButton>
             </div>}
           </div>)}
+        </div>
+        <div className="card">
+          <h2 className="card__title">Иллюстрации слов</h2>
+          <p className="muted">
+            Загрузите свою картинку к слову — она заменит стандартную для всех семей.
+            PNG, JPG или WebP до 2 МБ.
+          </p>
+          <input
+            ref={wordFileInput}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="visually-hidden"
+            onChange={(e) => void onWordFile(e)}
+          />
+          {imageError && <p className="field-error">{imageError}</p>}
+          <ul className="word-image-list">
+            {letters.map((letter) => (
+              <li key={letter.id} className="word-image-list__item">
+                <span className="word-image-list__picture">
+                  <WordIllustration
+                    wordId={letter.id}
+                    label={letter.wordRu}
+                    imageUrl={wordImages[letter.id]}
+                  />
+                </span>
+                <span className="word-image-list__text">
+                  <strong className="lat" lang="ar" dir="rtl">{letter.word}</strong>
+                  <small>{letter.wordRu}</small>
+                </span>
+                <span className="word-image-list__actions">
+                  <BigButton
+                    variant="soft"
+                    disabled={imageBusy === letter.id}
+                    onClick={() => pickWordImage(letter.id)}
+                  >
+                    {imageBusy === letter.id ? '…' : wordImages[letter.id] ? 'Заменить' : 'Загрузить'}
+                  </BigButton>
+                  {wordImages[letter.id] && (
+                    <BigButton
+                      variant="ghost"
+                      disabled={imageBusy === letter.id}
+                      onClick={() => void resetWordImage(letter.id)}
+                    >
+                      Сбросить
+                    </BigButton>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
         <BigButton variant="soft" full onClick={() => navigate('/')}>Вернуться в приложение</BigButton>
         <BigButton variant="ghost" full onClick={signOut}>Выйти</BigButton>

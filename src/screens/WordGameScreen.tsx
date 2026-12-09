@@ -6,6 +6,7 @@ import { useApp, useActiveProfile } from '../state/AppState'
 import { strings } from '../data/i18n'
 import { playClip, speakSequence, type SpeechItem } from '../lib/audio'
 import { useSpeak } from '../lib/useSpeak'
+import { useWordImages } from '../data/wordImages'
 import { SpeakerButton } from '../components/SpeakerButton'
 import { Sun } from '../components/Sun'
 import { BigButton } from '../components/BigButton'
@@ -24,6 +25,10 @@ interface Word {
   id: string
   word: string
   meaning: string
+  /** Загруженная картинка слова (для своих слов) */
+  imageUrl?: string
+  /** Эмодзи своих слов — запасная картинка без файла */
+  emoji?: string
 }
 
 /**
@@ -39,6 +44,8 @@ export function WordGameScreen() {
 
   const [idx, setIdx] = useState(0)
   const [wrong, setWrong] = useState<string | null>(null)
+  // Загруженные админом картинки встроенных слов.
+  const wordImages = useWordImages()
 
   const builtIn: Word[] = letters.map((l) => ({
     id: l.id,
@@ -49,12 +56,19 @@ export function WordGameScreen() {
     id: w.id,
     word: w.word,
     meaning: w.meaning,
+    emoji: w.emoji,
+    imageUrl: w.imageUrl,
   }))
 
-  const queue = useMemo(() => shuffle([...builtIn, ...custom]).slice(0, 8), [
-    state.customWords.length
-  ])
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Свои слова обязательно попадают в заход, иначе родитель не увидит
+  // загруженные им картинки. Остаток очереди добираем встроенными словами.
+  const queue = useMemo(() => {
+    const own = shuffle(custom).slice(0, 8)
+    const ownIds = new Set(own.map((w) => w.id))
+    const rest = shuffle(builtIn.filter((w) => !ownIds.has(w.id))).slice(0, 8 - own.length)
+    return shuffle([...own, ...rest])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.customWords.length])
 
   if (!profile) return <Navigate to="/" replace />
 
@@ -179,16 +193,24 @@ export function WordGameScreen() {
         </button>
 
       <div className="emoji-options">
-        {options.map((optionId, i) => (
+        {options.map((optionId, i) => {
+          const optionWord = queue.find((w) => w.id === optionId)
+          return (
             <button
               key={`${word.id}-${optionId}-${i}`}
               type="button"
               className={`emoji-option ${wrong === optionId ? 'emoji-option--wrong' : ''}`}
               onClick={() => choose(optionId)}
             >
-              <WordIllustration wordId={optionId} label={queue.find((item) => item.id === optionId)?.meaning ?? ''} />
+              <WordIllustration
+                wordId={optionId}
+                label={optionWord?.meaning ?? ''}
+                imageUrl={optionWord?.imageUrl ?? wordImages[optionId]}
+                emoji={optionWord?.emoji}
+              />
             </button>
-          ))}
+          )
+        })}
         </div>
       </div>
     </div>

@@ -77,6 +77,14 @@ export interface Strings {
   wordField: string
   meaningField: string
   emojiField: string
+  pictureField: string
+  uploadImage: string
+  changeImage: string
+  removeImage: string
+  imageTooLarge: string
+  imageUnsupported: string
+  imageUploadFailed: string
+  imageUploading: string
   emptyWords: string
   wordListen: string
   wordMatch: string
@@ -165,6 +173,14 @@ export const strings: Record<UiLang, Strings> = {
     wordField: 'Слово (арабский)',
     meaningField: 'Значение (русский)',
     emojiField: 'Картинка',
+    pictureField: 'Своя картинка',
+    uploadImage: 'Загрузить',
+    changeImage: 'Заменить',
+    removeImage: 'Убрать картинку',
+    imageTooLarge: 'Файл больше 2 МБ',
+    imageUnsupported: 'Подходят PNG, JPG или WebP',
+    imageUploadFailed: 'Не удалось загрузить картинку',
+    imageUploading: 'Загружаем…',
     emptyWords: 'Своих слов пока нет — добавьте ниже',
     wordListen: 'Нажми и послушай слово',
     wordMatch: 'Что значит это слово?',
@@ -251,6 +267,14 @@ export const strings: Record<UiLang, Strings> = {
     wordField: 'الكلمة (بالعربية)',
     meaningField: 'المعنى (بالروسية)',
     emojiField: 'الصورة',
+    pictureField: 'صورة خاصة',
+    uploadImage: 'تحميل',
+    changeImage: 'تغيير',
+    removeImage: 'إزالة الصورة',
+    imageTooLarge: 'الملف أكبر من ٢ ميغابايت',
+    imageUnsupported: 'الصيغ المسموحة: PNG أو JPG أو WebP',
+    imageUploadFailed: 'تعذّر تحميل الصورة',
+    imageUploading: 'جارٍ التحميل…',
     emptyWords: 'لا توجد كلمات خاصة بعد',
     wordListen: 'اضغط واستمع إلى الكلمة',
     wordMatch: 'ما معنى هذه الكلمة؟',

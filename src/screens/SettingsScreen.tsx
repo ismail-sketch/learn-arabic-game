@@ -1,15 +1,30 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp, useActiveProfile } from '../state/AppState'
+import type { CustomWord } from '../types'
 import { strings } from '../data/i18n'
+import {
+  deleteWordImage,
+  readImageFile,
+  uploadWordImage,
+  wordImagePath
+} from '../data/wordImages'
 import { BigButton } from '../components/BigButton'
+import { WordIllustration } from '../components/WordIllustration'
 
 const EMOJIS = ['🐪', '🐴', '🐻', '🍞', '🌽', '🌸', '🚪', '👑', '❄️', '🐟', '🦁', '🌙', '⭐', '📚', '🕌', '🍎', '🐝', '🐦']
 
 export function SettingsScreen() {
   const navigate = useNavigate()
-  const { state, updateSettings, removeProfile, resetProgress, addCustomWord, removeCustomWord } =
-    useApp()
+  const {
+    state,
+    updateSettings,
+    removeProfile,
+    resetProgress,
+    addCustomWord,
+    setCustomWordImage,
+    removeCustomWord
+  } = useApp()
   const profile = useActiveProfile()
   const t = strings[state.settings.uiLang]
   const s = state.settings
@@ -17,14 +32,106 @@ export function SettingsScreen() {
   const [word, setWord] = useState('')
   const [meaning, setMeaning] = useState('')
   const [emoji, setEmoji] = useState(EMOJIS[0])
+  /** Выбранный файл ещё не загружен: отправим вместе с добавлением слова. */
+  const [formImage, setFormImage] = useState<string | null>(null)
+  const [imageBusy, setImageBusy] = useState(false)
+  const [imageError, setImageError] = useState('')
+  const [rowBusyId, setRowBusyId] = useState<string | null>(null)
 
-  function submitWord(e: FormEvent) {
+  const fileInput = useRef<HTMLInputElement | null>(null)
+  /** 'form' — картинка для нового слова, иначе id слова из списка. */
+  const fileTarget = useRef<string | null>(null)
+
+  function imageErrorText(error: unknown): string {
+    const message = error instanceof Error ? error.message : ''
+    if (message === 'too-large') return t.imageTooLarge
+    if (message === 'unsupported') return t.imageUnsupported
+    return t.imageUploadFailed
+  }
+
+  function requestFile(target: string) {
+    setImageError('')
+    fileTarget.current = target
+    fileInput.current?.click()
+  }
+
+  async function onFileChosen(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    const target = fileTarget.current
+    e.target.value = ''
+    fileTarget.current = null
+    if (!file || !target) return
+
+    if (target === 'form') {
+      try {
+        setFormImage(await readImageFile(file))
+      } catch (error) {
+        setImageError(imageErrorText(error))
+      }
+      return
+    }
+
+    setRowBusyId(target)
+    try {
+      const dataUrl = await readImageFile(file)
+      const uploaded = await uploadWordImage('family', target, dataUrl)
+      const previous = state.customWords.find((w) => w.id === target)?.imageUrl
+      setCustomWordImage(target, uploaded.url)
+      // Старый файл больше не нужен — убираем его из хранилища.
+      if (previous && previous !== uploaded.url) {
+        void deleteWordImage('family', { path: wordImagePath(previous) ?? undefined }).catch(() => undefined)
+      }
+    } catch (error) {
+      setImageError(imageErrorText(error))
+    } finally {
+      setRowBusyId(null)
+    }
+  }
+
+  async function clearWordImage(item: CustomWord) {
+    setRowBusyId(item.id)
+    setImageError('')
+    try {
+      await deleteWordImage('family', { path: wordImagePath(item.imageUrl) ?? undefined })
+    } catch {
+      // Файл мог уже исчезнуть: ссылку всё равно убираем.
+    } finally {
+      setRowBusyId(null)
+    }
+    setCustomWordImage(item.id, '')
+  }
+
+  function deleteWord(item: CustomWord) {
+    if (item.imageUrl) {
+      void deleteWordImage('family', { path: wordImagePath(item.imageUrl) ?? undefined }).catch(() => undefined)
+    }
+    removeCustomWord(item.id)
+  }
+
+  async function submitWord(e: FormEvent) {
     e.preventDefault()
-    const w = word.trim()
-    if (!w) return
-    addCustomWord(w, meaning.trim(), emoji)
+    const nextWord = word.trim()
+    if (!nextWord) return
+
+    let imageUrl: string | undefined
+    if (formImage) {
+      setImageBusy(true)
+      setImageError('')
+      try {
+        const key = `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+        const uploaded = await uploadWordImage('family', key, formImage)
+        imageUrl = uploaded.url
+      } catch (error) {
+        setImageError(imageErrorText(error))
+      } finally {
+        setImageBusy(false)
+      }
+    }
+
+    addCustomWord(nextWord, meaning.trim(), emoji, imageUrl)
     setWord('')
     setMeaning('')
+    setFormImage(null)
   }
 
   async function refreshApp() {
@@ -105,7 +212,14 @@ export function SettingsScreen() {
 
       <section className="card">
         <h2 className="card__title">{t.myWords}</h2>
-        <form className="word-form" onSubmit={submitWord}>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="visually-hidden"
+          onChange={(e) => void onFileChosen(e)}
+        />
+        <form className="word-form" onSubmit={(e) => void submitWord(e)}>
           <label className="field">
             <span>{t.wordField}</span>
             <input
@@ -139,7 +253,39 @@ export function SettingsScreen() {
               ))}
             </div>
           </div>
-          <BigButton type="submit" full>
+          <div className="field">
+            <span>{t.pictureField}</span>
+            <div className="image-field">
+              {formImage ? (
+                <img className="image-field__preview" src={formImage} alt="" />
+              ) : (
+                <span className="image-field__empty">🖼️</span>
+              )}
+              <div className="image-field__actions">
+                <BigButton
+                  type="button"
+                  variant="soft"
+                  disabled={imageBusy}
+                  onClick={() => requestFile('form')}
+                >
+                  {formImage ? t.changeImage : t.uploadImage}
+                </BigButton>
+                {formImage && (
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={() => setFormImage(null)}
+                    aria-label={t.removeImage}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+            {imageBusy && <small className="muted">{t.imageUploading}</small>}
+          </div>
+          {imageError && <p className="field-error">{imageError}</p>}
+          <BigButton type="submit" full disabled={imageBusy}>
             ＋ {t.addWord}
           </BigButton>
         </form>
@@ -148,15 +294,44 @@ export function SettingsScreen() {
           {state.customWords.length === 0 && <li className="muted">{t.emptyWords}</li>}
           {state.customWords.map((w) => (
             <li key={w.id} className="word-list__item">
-              <span className="word-list__emoji">{w.emoji}</span>
+              <span className="word-list__picture">
+                <WordIllustration
+                  wordId={w.id}
+                  label={w.meaning}
+                  imageUrl={w.imageUrl}
+                  emoji={w.emoji}
+                />
+              </span>
               <span className="word-list__word lat" lang="ar" dir="rtl">
                 {w.word}
               </span>
               <span className="word-list__meaning">{w.meaning}</span>
               <button
                 type="button"
+                className="icon-btn"
+                disabled={rowBusyId === w.id}
+                onClick={() => requestFile(w.id)}
+                aria-label={w.imageUrl ? t.changeImage : t.uploadImage}
+                title={w.imageUrl ? t.changeImage : t.uploadImage}
+              >
+                {rowBusyId === w.id ? '…' : '📷'}
+              </button>
+              {w.imageUrl && (
+                <button
+                  type="button"
+                  className="icon-btn icon-btn--danger"
+                  disabled={rowBusyId === w.id}
+                  onClick={() => void clearWordImage(w)}
+                  aria-label={t.removeImage}
+                  title={t.removeImage}
+                >
+                  🚫
+                </button>
+              )}
+              <button
+                type="button"
                 className="danger"
-                onClick={() => removeCustomWord(w.id)}
+                onClick={() => deleteWord(w)}
                 aria-label={t.remove}
               >
                 ✕
