@@ -1,11 +1,22 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BigButton } from '../components/BigButton'
 import { WordIllustration } from '../components/WordIllustration'
 import { letters } from '../data/letters'
+import { WORD_EMOJIS } from '../data/wordEmojis'
 import { deleteWordImage, readImageFile, uploadWordImage, useWordImages } from '../data/wordImages'
+import { addSharedWord, deleteSharedWord, loadSharedWords, useSharedWords } from '../data/sharedWords'
+import { sameArabicWord } from '../lib/words'
 import { useAuth } from '../state/AuthState'
 import { authRepository, type RegistrationRequest } from '../data/auth'
+
+interface AdminWord {
+  key: string
+  word: string
+  meaning: string
+  emoji?: string
+  builtIn: boolean
+}
 
 export function AdminScreen() {
   const navigate = useNavigate()
@@ -16,8 +27,33 @@ export function AdminScreen() {
   const [imageError, setImageError] = useState('')
   const [imageBusy, setImageBusy] = useState<string | null>(null)
   const wordImages = useWordImages()
+  const sharedWords = useSharedWords()
   const wordFileInput = useRef<HTMLInputElement | null>(null)
   const wordFileKey = useRef<string | null>(null)
+
+  // Добавление нового общего слова
+  const [newArabic, setNewArabic] = useState('')
+  const [newMeaning, setNewMeaning] = useState('')
+  const [newEmoji, setNewEmoji] = useState(WORD_EMOJIS[0])
+  const [wordBusy, setWordBusy] = useState(false)
+  const [wordError, setWordError] = useState('')
+  const [wordNotice, setWordNotice] = useState('')
+
+  const wordRows: AdminWord[] = [
+    ...letters.map((letter) => ({
+      key: letter.id,
+      word: letter.word,
+      meaning: letter.wordRu,
+      builtIn: true
+    })),
+    ...sharedWords.map((item) => ({
+      key: item.id,
+      word: item.arabic,
+      meaning: item.meaningRu,
+      emoji: item.emoji,
+      builtIn: false
+    }))
+  ]
 
   function pickWordImage(key: string) {
     setImageError('')
@@ -59,6 +95,65 @@ export function AdminScreen() {
       setImageError('Не удалось сбросить картинку')
     } finally {
       setImageBusy(null)
+    }
+  }
+
+  async function submitWord(e: FormEvent) {
+    e.preventDefault()
+    const arabic = newArabic.trim()
+    const meaning = newMeaning.trim()
+    if (!arabic || !meaning) {
+      setWordError('Заполните слово и его значение')
+      return
+    }
+    const duplicate = wordRows.find((row) => sameArabicWord(row.word, arabic))
+    if (duplicate) {
+      setWordError(`Такое слово уже есть: ${duplicate.word} — ${duplicate.meaning}`)
+      setWordNotice('')
+      return
+    }
+    // На случай если кто-то добавил слово в другой вкладке: сверяемся со
+    // свежим списком с сервера. Окончательную проверку всё равно делает API.
+    const fresh = await loadSharedWords()
+    const freshDuplicate = fresh.find((row) => sameArabicWord(row.arabic, arabic))
+    if (freshDuplicate) {
+      setWordError(`Такое слово уже есть: ${freshDuplicate.arabic} — ${freshDuplicate.meaningRu}`)
+      setWordNotice('')
+      return
+    }
+
+    setWordBusy(true)
+    setWordError('')
+    setWordNotice('')
+    try {
+      await addSharedWord(arabic, meaning, newEmoji)
+      setNewArabic('')
+      setNewMeaning('')
+      setWordNotice(`Слово добавлено: ${arabic} — ${meaning}`)
+    } catch (addError) {
+      const message = addError instanceof Error ? addError.message : ''
+      setWordError(message === 'duplicate' ? 'Такое слово уже есть' : 'Не удалось добавить слово')
+    } finally {
+      setWordBusy(false)
+    }
+  }
+
+  async function removeSharedWord(item: AdminWord) {
+    if (!window.confirm(`Удалить слово «${item.word}» (${item.meaning})?`)) return
+    setWordBusy(true)
+    setWordError('')
+    setWordNotice('')
+    try {
+      // Картинку слова убираем из хранилища, затем саму запись.
+      if (wordImages[item.key]) {
+        await deleteWordImage('word', { key: item.key }).catch(() => undefined)
+      }
+      await deleteSharedWord(item.key)
+      setWordNotice(`Слово удалено: ${item.word}`)
+    } catch {
+      setWordError('Не удалось удалить слово')
+    } finally {
+      setWordBusy(false)
     }
   }
 
@@ -119,7 +214,7 @@ export function AdminScreen() {
           <p><strong>Роль:</strong> admin</p>
           <p><strong>Семья:</strong> {session?.familyId ?? 'не указана'}</p>
         </div>
-        <p className="muted">Управление заявками семей и иллюстрациями общих слов.</p>
+        <p className="muted">Управление заявками семей и словами приложения.</p>
         <div className="card">
           <h2 className="card__title">Заявки семей</h2>
           {error && <p className="muted">{error}</p>}
@@ -145,12 +240,64 @@ export function AdminScreen() {
             </div>}
           </div>)}
         </div>
+
         <div className="card">
-          <h2 className="card__title">Иллюстрации слов</h2>
+          <h2 className="card__title">Слова приложения</h2>
           <p className="muted">
-            Загрузите свою картинку к слову — она заменит стандартную для всех семей.
-            PNG, JPG или WebP до 2 МБ.
+            Все слова, которые видят семьи: встроенные примеры букв и добавленные вами.
+            Встроенное слово нельзя удалить, но можно заменить его картинку.
+            Новое слово сразу доступно во всех семьях.
           </p>
+
+          <form className="word-form" onSubmit={(e) => void submitWord(e)}>
+            <label className="field">
+              <span>Слово (арабский)</span>
+              <input
+                value={newArabic}
+                onChange={(e) => {
+                  setNewArabic(e.target.value)
+                  setWordError('')
+                  setWordNotice('')
+                }}
+                placeholder="بَيْت"
+                lang="ar"
+                dir="rtl"
+              />
+            </label>
+            <label className="field">
+              <span>Значение (русский)</span>
+              <input
+                value={newMeaning}
+                onChange={(e) => {
+                  setNewMeaning(e.target.value)
+                  setWordError('')
+                  setWordNotice('')
+                }}
+                placeholder="дом"
+              />
+            </label>
+            <div className="field">
+              <span>Картинка-эмодзи</span>
+              <div className="emoji-picker">
+                {WORD_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    className={`emoji-pick ${newEmoji === emoji ? 'emoji-pick--active' : ''}`}
+                    onClick={() => setNewEmoji(emoji)}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {wordError && <p className="field-error">{wordError}</p>}
+            {wordNotice && <p className="field-ok">{wordNotice}</p>}
+            <BigButton type="submit" full disabled={wordBusy}>
+              {wordBusy ? 'Добавляем…' : '＋ Добавить слово'}
+            </BigButton>
+          </form>
+
           <input
             ref={wordFileInput}
             type="file"
@@ -159,35 +306,46 @@ export function AdminScreen() {
             onChange={(e) => void onWordFile(e)}
           />
           {imageError && <p className="field-error">{imageError}</p>}
+
           <ul className="word-image-list">
-            {letters.map((letter) => (
-              <li key={letter.id} className="word-image-list__item">
+            {wordRows.map((row) => (
+              <li key={row.key} className="word-image-list__item">
                 <span className="word-image-list__picture">
                   <WordIllustration
-                    wordId={letter.id}
-                    label={letter.wordRu}
-                    imageUrl={wordImages[letter.id]}
+                    wordId={row.key}
+                    label={row.meaning}
+                    imageUrl={wordImages[row.key]}
+                    emoji={row.emoji}
                   />
                 </span>
                 <span className="word-image-list__text">
-                  <strong className="lat" lang="ar" dir="rtl">{letter.word}</strong>
-                  <small>{letter.wordRu}</small>
+                  <strong className="lat" lang="ar" dir="rtl">{row.word}</strong>
+                  <small>{row.meaning}{row.builtIn ? ' · встроенное' : ''}</small>
                 </span>
                 <span className="word-image-list__actions">
                   <BigButton
                     variant="soft"
-                    disabled={imageBusy === letter.id}
-                    onClick={() => pickWordImage(letter.id)}
+                    disabled={imageBusy === row.key || wordBusy}
+                    onClick={() => pickWordImage(row.key)}
                   >
-                    {imageBusy === letter.id ? '…' : wordImages[letter.id] ? 'Заменить' : 'Загрузить'}
+                    {imageBusy === row.key ? '…' : wordImages[row.key] ? 'Заменить' : 'Загрузить'}
                   </BigButton>
-                  {wordImages[letter.id] && (
+                  {wordImages[row.key] && (
                     <BigButton
                       variant="ghost"
-                      disabled={imageBusy === letter.id}
-                      onClick={() => void resetWordImage(letter.id)}
+                      disabled={imageBusy === row.key || wordBusy}
+                      onClick={() => void resetWordImage(row.key)}
                     >
                       Сбросить
+                    </BigButton>
+                  )}
+                  {!row.builtIn && (
+                    <BigButton
+                      variant="ghost"
+                      disabled={imageBusy === row.key || wordBusy}
+                      onClick={() => void removeSharedWord(row)}
+                    >
+                      Удалить
                     </BigButton>
                   )}
                 </span>
@@ -195,6 +353,7 @@ export function AdminScreen() {
             ))}
           </ul>
         </div>
+
         <BigButton variant="soft" full onClick={() => navigate('/')}>Вернуться в приложение</BigButton>
         <BigButton variant="ghost" full onClick={signOut}>Выйти</BigButton>
       </div>

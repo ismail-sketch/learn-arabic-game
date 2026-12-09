@@ -16,6 +16,8 @@ create table if not exists public.learning_words (
   updated_at timestamptz not null default now()
 );
 
+alter table public.learning_words add column if not exists emoji text;
+
 create index if not exists learning_words_public_idx
   on public.learning_words (scope, status, updated_at desc);
 

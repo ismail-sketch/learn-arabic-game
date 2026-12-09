@@ -91,6 +91,7 @@ export interface Strings {
   listenAgain: string
   remove: string
   wordSaved: string
+  wordExists: string
   refreshApp: string
   refreshAppHint: string
 }
@@ -187,6 +188,7 @@ export const strings: Record<UiLang, Strings> = {
     listenAgain: 'Послушать ещё раз',
     remove: 'Удалить',
     wordSaved: 'Слово добавлено',
+    wordExists: 'Такое слово уже есть',
     refreshApp: 'Обновить приложение',
     refreshAppHint: 'Очистить кэш и загрузить свежую версию'
   },
@@ -281,6 +283,7 @@ export const strings: Record<UiLang, Strings> = {
     listenAgain: 'استمع مرة أخرى',
     remove: 'حذف',
     wordSaved: 'تمت إضافة الكلمة',
+    wordExists: 'هذه الكلمة موجودة بالفعل',
     refreshApp: 'تحديث التطبيق',
     refreshAppHint: 'مسح ذاكرة التخزين وتحميل أحدث إصدار'
   }

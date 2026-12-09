@@ -1333,6 +1333,13 @@ body {
   font-weight: 600;
 }
 
+.field-ok {
+  margin: 0;
+  color: var(--leaf-deep);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 /* Выбор и предпросмотр своей картинки слова */
 .image-field {
   display: flex;

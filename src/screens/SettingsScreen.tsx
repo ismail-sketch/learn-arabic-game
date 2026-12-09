@@ -2,7 +2,11 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp, useActiveProfile } from '../state/AppState'
 import type { CustomWord } from '../types'
+import { letters } from '../data/letters'
 import { strings } from '../data/i18n'
+import { WORD_EMOJIS } from '../data/wordEmojis'
+import { loadSharedWords } from '../data/sharedWords'
+import { sameArabicWord } from '../lib/words'
 import {
   deleteWordImage,
   readImageFile,
@@ -12,7 +16,7 @@ import {
 import { BigButton } from '../components/BigButton'
 import { WordIllustration } from '../components/WordIllustration'
 
-const EMOJIS = ['🐪', '🐴', '🐻', '🍞', '🌽', '🌸', '🚪', '👑', '❄️', '🐟', '🦁', '🌙', '⭐', '📚', '🕌', '🍎', '🐝', '🐦']
+const EMOJIS = WORD_EMOJIS
 
 export function SettingsScreen() {
   const navigate = useNavigate()
@@ -36,6 +40,8 @@ export function SettingsScreen() {
   const [formImage, setFormImage] = useState<string | null>(null)
   const [imageBusy, setImageBusy] = useState(false)
   const [imageError, setImageError] = useState('')
+  const [wordError, setWordError] = useState('')
+  const [wordNotice, setWordNotice] = useState('')
   const [rowBusyId, setRowBusyId] = useState<string | null>(null)
 
   const fileInput = useRef<HTMLInputElement | null>(null)
@@ -113,6 +119,22 @@ export function SettingsScreen() {
     const nextWord = word.trim()
     if (!nextWord) return
 
+    // Дубликатом считается совпадение с любым из источников: встроенные слова,
+    // общие слова приложения или уже добавленные слова этой семьи.
+    const shared = await loadSharedWords()
+    const existing = [
+      ...letters.map((l) => ({ word: l.word, meaning: l.wordRu })),
+      ...shared.map((w) => ({ word: w.arabic, meaning: w.meaningRu })),
+      ...state.customWords.map((w) => ({ word: w.word, meaning: w.meaning }))
+    ]
+    const duplicate = existing.find((item) => sameArabicWord(item.word, nextWord))
+    if (duplicate) {
+      setWordError(`${t.wordExists}: ${duplicate.word} — ${duplicate.meaning}`)
+      setWordNotice('')
+      return
+    }
+    setWordError('')
+
     let imageUrl: string | undefined
     if (formImage) {
       setImageBusy(true)
@@ -132,6 +154,8 @@ export function SettingsScreen() {
     setWord('')
     setMeaning('')
     setFormImage(null)
+    setWordError('')
+    setWordNotice(`${t.wordSaved}: ${nextWord}`)
   }
 
   async function refreshApp() {
@@ -224,7 +248,11 @@ export function SettingsScreen() {
             <span>{t.wordField}</span>
             <input
               value={word}
-              onChange={(e) => setWord(e.target.value)}
+              onChange={(e) => {
+                setWord(e.target.value)
+                setWordError('')
+                setWordNotice('')
+              }}
               placeholder="بَيْت"
               lang="ar"
               dir="rtl"
@@ -284,6 +312,8 @@ export function SettingsScreen() {
             </div>
             {imageBusy && <small className="muted">{t.imageUploading}</small>}
           </div>
+          {wordError && <p className="field-error">{wordError}</p>}
+          {wordNotice && <p className="field-ok">{wordNotice}</p>}
           {imageError && <p className="field-error">{imageError}</p>}
           <BigButton type="submit" full disabled={imageBusy}>
             ＋ {t.addWord}

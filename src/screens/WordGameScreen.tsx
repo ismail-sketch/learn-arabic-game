@@ -7,6 +7,7 @@ import { strings } from '../data/i18n'
 import { playClip, speakSequence, type SpeechItem } from '../lib/audio'
 import { useSpeak } from '../lib/useSpeak'
 import { useWordImages } from '../data/wordImages'
+import { useSharedWords } from '../data/sharedWords'
 import { SpeakerButton } from '../components/SpeakerButton'
 import { Sun } from '../components/Sun'
 import { BigButton } from '../components/BigButton'
@@ -46,11 +47,20 @@ export function WordGameScreen() {
   const [wrong, setWrong] = useState<string | null>(null)
   // Загруженные админом картинки встроенных слов.
   const wordImages = useWordImages()
+  const sharedWords = useSharedWords()
 
   const builtIn: Word[] = letters.map((l) => ({
     id: l.id,
     word: l.word,
     meaning: l.wordRu,
+  }))
+  // Слова, добавленные админом для всех семей.
+  const shared: Word[] = sharedWords.map((w) => ({
+    id: w.id,
+    word: w.arabic,
+    meaning: w.meaningRu,
+    emoji: w.emoji,
+    imageUrl: wordImages[w.id] ?? w.imageUrl,
   }))
   const custom: Word[] = state.customWords.map((w: CustomWord) => ({
     id: w.id,
@@ -61,14 +71,17 @@ export function WordGameScreen() {
   }))
 
   // Свои слова обязательно попадают в заход, иначе родитель не увидит
-  // загруженные им картинки. Остаток очереди добираем встроенными словами.
+  // загруженные им картинки. Дальше идут слова приложения (общие, затем
+  // встроенные), чтобы добавленные админом слова тоже показывались.
   const queue = useMemo(() => {
     const own = shuffle(custom).slice(0, 8)
-    const ownIds = new Set(own.map((w) => w.id))
-    const rest = shuffle(builtIn.filter((w) => !ownIds.has(w.id))).slice(0, 8 - own.length)
-    return shuffle([...own, ...rest])
+    let left = 8 - own.length
+    const sharedPart = shuffle(shared).slice(0, left)
+    left -= sharedPart.length
+    const builtInPart = shuffle(builtIn).slice(0, left)
+    return shuffle([...own, ...sharedPart, ...builtInPart])
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.customWords.length])
+  }, [state.customWords.length, sharedWords.length])
 
   if (!profile) return <Navigate to="/" replace />
 
