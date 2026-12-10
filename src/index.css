@@ -1451,6 +1451,14 @@ body {
   min-height: 0;
 }
 
+/* В уроке «Слова»/«Что значит это слово» картинку слова не растягиваем
+   на всю ширину, а показываем в небольшом стандартном размере. */
+.word-stage .word-illustration {
+  width: 88px;
+  height: 60px;
+  min-height: 0;
+}
+
 .word-illustration__svg,
 .word-illustration__img {
   width: 100%;

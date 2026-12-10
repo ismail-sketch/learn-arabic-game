@@ -107,6 +107,7 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
             {letter.word}
           </span>
           <span className="word-stage__meaning">{letter.wordRu}</span>
+          <WordIllustration wordId={letter.id} label={letter.wordRu} imageUrl={wordImages[letter.id]} />
         </div>
 
       <div className="emoji-options">
