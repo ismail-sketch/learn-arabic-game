@@ -104,7 +104,6 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
           <span className="word-stage__glyph" lang="ar" dir="rtl">
             {letter.word}
           </span>
-          <span className="word-stage__meaning">{letter.wordRu}</span>
         </div>
 
       <div className="emoji-options">
