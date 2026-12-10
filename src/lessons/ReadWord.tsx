@@ -36,10 +36,8 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
   const wordImages = useWordImages()
 
   const options = (() => {
-    const distractors = shuffle(letters.filter((l) => l.id !== letter.id))
-      .slice(0, 2)
-      .map((l) => l.wordEmoji)
-    return shuffle([letter.wordEmoji, ...distractors])
+    const distractors = shuffle(letters.filter((l) => l.id !== letter.id)).slice(0, 2)
+    return shuffle([letter, ...distractors])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })()
 
@@ -54,13 +52,13 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
   const quizItems: SpeechItem[] = [{ text: t.wordMatch, lang, key: `instruction-match-${lang}` }]
   useSpeak(`word-${letter.id}-${phase}`, phase === 'read' ? readItems : quizItems)
 
-  function choose(emoji: string) {
-    if (emoji === letter.wordEmoji) {
+  function choose(option: Letter) {
+    if (option.id === letter.id) {
       if (completedRef.current) return
       completedRef.current = true
       onComplete()
     } else {
-      setWrong(emoji)
+      setWrong(option.id)
       playClip(`praise-again-${lang}`, { text: lang === 'ar' ? 'حاول مرّة أخرى' : 'Попробуй ещё раз', lang })
       window.setTimeout(() => setWrong(null), 650)
     }
@@ -107,18 +105,26 @@ export function ReadWord({ letter, lang, onComplete }: Props) {
             {letter.word}
           </span>
           <span className="word-stage__meaning">{letter.wordRu}</span>
-          <WordIllustration wordId={letter.id} label={letter.wordRu} imageUrl={wordImages[letter.id]} />
         </div>
 
       <div className="emoji-options">
-        {options.map((emoji) => (
+        {options.map((option) => (
           <button
-            key={`${round}-${emoji}`}
+            key={`${round}-${option.id}`}
             type="button"
-            className={`emoji-option ${wrong === emoji ? 'emoji-option--wrong' : ''}`}
-            onClick={() => choose(emoji)}
+            className={`emoji-option ${wrong === option.id ? 'emoji-option--wrong' : ''}`}
+            onClick={() => choose(option)}
           >
-            {emoji}
+            {option.id === letter.id ? (
+              <WordIllustration
+                wordId={option.id}
+                label={option.wordRu}
+                imageUrl={wordImages[option.id]}
+                emoji={option.wordEmoji}
+              />
+            ) : (
+              option.wordEmoji
+            )}
           </button>
         ))}
       </div>
