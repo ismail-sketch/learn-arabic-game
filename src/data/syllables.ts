@@ -30,39 +30,8 @@ const FATHA = '\u064E'
 const KASRA = '\u0650'
 const DAMMA = '\u064F'
 
-// Русская транскрипция буквы в форме с фатхой (естественное чтение).
-// Для касры/даммы конечную «а» заменяем на «и»/«у».
-const BASE: Record<string, string> = {
-  alif: 'а',
-  ba: 'ба',
-  ta: 'та',
-  tha: 'са',
-  jeem: 'джа',
-  haa: 'ха',
-  khaa: 'ха',
-  daal: 'да',
-  dhaal: 'за',
-  raa: 'ра',
-  zay: 'за',
-  seen: 'са',
-  sheen: 'ша',
-  saad: 'са',
-  daad: 'да',
-  taa: 'та',
-  thaa: 'за',
-  ain: 'а',
-  ghain: 'га',
-  faa: 'фа',
-  qaaf: 'ка',
-  kaaf: 'ка',
-  laam: 'ла',
-  meem: 'ма',
-  noon: 'на',
-  haa2: 'ха',
-  waw: 'ва',
-  yaa: 'йа'
-}
-
+// Русская транскрипция берётся из `letters.soundRu` — той же, что ребёнок
+// видит в уроках букв. Для касры/даммы конечную «а» заменяем на «и»/«у».
 function vowel(base: string, v: 'i' | 'u'): string {
   return base.slice(0, -1) + (v === 'i' ? 'и' : 'у')
 }
@@ -71,7 +40,7 @@ function vowel(base: string, v: 'i' | 'u'): string {
 function level1(): ReadingItem[] {
   const items: ReadingItem[] = []
   for (const letter of letters) {
-    const base = BASE[letter.id]
+    const base = letter.soundRu
     items.push({ id: `${letter.id}-a`, arabic: letter.char + FATHA, translit: base })
     // Алиф — долгий гласный, с касрой/даммой сам по себе не читается.
     if (letter.id === 'alif') continue
@@ -112,16 +81,16 @@ export const readingLevels: ReadingLevel[] = [
     items: level([
       ['كَتَبَ', 'катаба'],
       ['ذَهَبَ', 'захаба'],
-      ['جَلَسَ', 'джаласа'],
+      ['جَلَسَ', 'джаляса'],
       ['فَتَحَ', 'фатаха'],
       ['شَرِبَ', 'шариба'],
-      ['أَكَلَ', 'акала'],
-      ['حَمَلَ', 'хамала'],
-      ['نَزَلَ', 'назала'],
+      ['أَكَلَ', 'акаля'],
+      ['حَمَلَ', 'хамаля'],
+      ['نَزَلَ', 'назаля'],
       ['نَظَرَ', 'назара'],
       ['دَرَسَ', 'дараса'],
       ['رَكِبَ', 'ракиба'],
-      ['غَسَلَ', 'гасала']
+      ['غَسَلَ', 'гасаля']
     ])
   },
   {
@@ -143,9 +112,6 @@ export const readingLevels: ReadingLevel[] = [
   }
 ]
 
-/** Сколько примеров показываем за один заход (уровень 1 больше этой цифры). */
-export const READING_SESSION_SIZE = 12
-
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
@@ -159,7 +125,10 @@ export function getReadingLevel(id: number): ReadingLevel | undefined {
   return readingLevels.find((l) => l.id === id)
 }
 
-/** Случайная выборка примеров для одного захода. */
-export function sampleSession(items: ReadingItem[]): ReadingItem[] {
-  return shuffle(items).slice(0, READING_SESSION_SIZE)
+/**
+ * Набор примеров для одного захода: уровень 1 держим по порядку букв
+ * (фатха-касра-дамма одной буквы подряд), остальные перемешиваем.
+ */
+export function buildSession(level: ReadingLevel): ReadingItem[] {
+  return level.id === 1 ? level.items : shuffle(level.items)
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
-import { readingLevels, sampleSession, type ReadingItem } from '../data/syllables'
+import { readingLevels, buildSession, type ReadingItem } from '../data/syllables'
 import { useApp, useActiveProfile } from '../state/AppState'
 import { strings } from '../data/i18n'
 import type { UiLang } from '../types'
@@ -41,7 +41,7 @@ export function ReadingScreen() {
     const lvl = readingLevels.find((l) => l.id === id)
     if (!lvl) return
     setLevelId(id)
-    setItems(sampleSession(lvl.items))
+    setItems(buildSession(lvl))
     setIdx(0)
     setRevealed(false)
   }
@@ -134,10 +134,8 @@ export function ReadingScreen() {
         <button className="back" type="button" onClick={backToMenu}>←</button>
         <div className="lesson__route">
           <span className="lesson__route-label">{levelTitle(level.id, state.settings.uiLang)}</span>
-          <div className="lesson__steps">
-            {items.map((_, i) => (
-              <span key={i} className={`step ${i <= idx ? 'step--active' : ''}`} />
-            ))}
+          <div className="reading-progress">
+            <span style={{ width: `${Math.round((idx / items.length) * 100)}%` }} />
           </div>
         </div>
         <span className="lesson__counter">{Math.min(idx + 1, items.length)}/{items.length}</span>

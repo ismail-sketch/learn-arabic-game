@@ -1637,6 +1637,21 @@ body {
   letter-spacing: 0.02em;
 }
 
+.reading-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.reading-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--sun-deep);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
 .garden-action--wide {
   grid-column: 1 / -1;
 }
