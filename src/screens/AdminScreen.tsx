@@ -8,13 +8,15 @@ import { useWordImages } from '../data/wordImages'
 import { AdminOverview } from './admin/AdminOverview'
 import { AdminRequests } from './admin/AdminRequests'
 import { AdminWords } from './admin/AdminWords'
+import { AdminReadings } from './admin/AdminReadings'
 
-type AdminTab = 'overview' | 'requests' | 'words'
+type AdminTab = 'overview' | 'requests' | 'words' | 'readings'
 
 const TABS: { id: AdminTab; label: string; hint: string }[] = [
   { id: 'overview', label: 'Обзор', hint: 'Сводка' },
   { id: 'requests', label: 'Заявки семей', hint: 'Доступы' },
-  { id: 'words', label: 'Словарь', hint: 'Слова и картинки' }
+  { id: 'words', label: 'Словарь', hint: 'Слова и картинки' },
+  { id: 'readings', label: 'Сочетания', hint: 'Тренажёр чтения' }
 ]
 
 /**
@@ -176,6 +178,7 @@ export function AdminScreen() {
             />
           )}
           {tab === 'words' && <AdminWords />}
+          {tab === 'readings' && <AdminReadings />}
         </div>
       </div>
     </div>

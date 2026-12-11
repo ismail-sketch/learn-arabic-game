@@ -8,7 +8,7 @@ import {
   useRef,
   type ReactNode
 } from 'react'
-import type { AppState, CustomReading, CustomWord, Progress, Profile, Settings, Track } from '../types'
+import type { AppState, CustomWord, Progress, Profile, Settings, Track } from '../types'
 import { FIRST_INTERVAL, nextInterval } from '../lib/review'
 import { familyRepository } from '../data/storage'
 import { useAuth } from './AuthState'
@@ -26,7 +26,6 @@ const initialState: AppState = {
   progressByProfile: {},
   readingByProfile: {},
   customWords: [],
-  customReadings: [],
   settings: defaultSettings
 }
 
@@ -42,8 +41,6 @@ type Action =
   | { type: 'ADD_CUSTOM_WORD'; word: CustomWord }
   | { type: 'SET_CUSTOM_WORD_IMAGE'; id: string; imageUrl: string }
   | { type: 'REMOVE_CUSTOM_WORD'; id: string }
-  | { type: 'ADD_CUSTOM_READING'; reading: CustomReading }
-  | { type: 'REMOVE_CUSTOM_READING'; id: string }
   | { type: 'LOAD_STATE'; state: AppState }
 
 function reducer(state: AppState, action: Action): AppState {
@@ -133,13 +130,6 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         customWords: state.customWords.filter((w) => w.id !== action.id)
       }
-    case 'ADD_CUSTOM_READING':
-      return { ...state, customReadings: [...state.customReadings, action.reading] }
-    case 'REMOVE_CUSTOM_READING':
-      return {
-        ...state,
-        customReadings: state.customReadings.filter((r) => r.id !== action.id)
-      }
     case 'LOAD_STATE':
       return action.state
     default:
@@ -155,7 +145,6 @@ function normalizeState(parsed: AppState | null): AppState {
       progressByProfile: parsed.progressByProfile ?? {},
       readingByProfile: parsed.readingByProfile ?? {},
       customWords: parsed.customWords ?? [],
-      customReadings: parsed.customReadings ?? [],
       settings: { ...defaultSettings, ...(parsed.settings ?? {}) }
     }
   }
@@ -175,8 +164,6 @@ interface Ctx {
   addCustomWord: (word: string, meaning: string, emoji: string, imageUrl?: string) => string
   setCustomWordImage: (id: string, imageUrl: string) => void
   removeCustomWord: (id: string) => void
-  addCustomReading: (arabic: string, translit: string) => string
-  removeCustomReading: (id: string) => void
 }
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -340,13 +327,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       setCustomWordImage: (id, imageUrl) =>
         dispatch({ type: 'SET_CUSTOM_WORD_IMAGE', id, imageUrl }),
-      removeCustomWord: (id) => dispatch({ type: 'REMOVE_CUSTOM_WORD', id }),
-      addCustomReading: (arabic, translit) => {
-        const id = newId('r')
-        dispatch({ type: 'ADD_CUSTOM_READING', reading: { id, arabic, translit } })
-        return id
-      },
-      removeCustomReading: (id) => dispatch({ type: 'REMOVE_CUSTOM_READING', id })
+      removeCustomWord: (id) => dispatch({ type: 'REMOVE_CUSTOM_WORD', id })
     }),
     [state]
   )

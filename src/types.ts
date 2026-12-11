@@ -40,15 +40,6 @@ export interface CustomWord {
   imageUrl?: string
 }
 
-/** Своё сочетание букв для тренажёра чтения, добавленное родителем. */
-export interface CustomReading {
-  id: string
-  /** Арабский текст с огласовками */
-  arabic: string
-  /** Русская транскрипция */
-  translit: string
-}
-
 export interface Settings {
   uiLang: UiLang
   /** Показывать у Солнышка лицо (по умолчанию выключено) */
@@ -62,6 +53,5 @@ export interface AppState {
   progressByProfile: Record<string, Progress>
   readingByProfile: Record<string, ReadingProgress>
   customWords: CustomWord[]
-  customReadings: CustomReading[]
   settings: Settings
 }

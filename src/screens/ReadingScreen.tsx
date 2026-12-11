@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
 import { readingLevels, buildSession, shuffleItems, type ReadingItem } from '../data/syllables'
+import { useSharedReadings } from '../data/sharedReadings'
 import { useApp, useActiveProfile } from '../state/AppState'
 import { strings } from '../data/i18n'
 import type { UiLang } from '../types'
@@ -26,6 +27,7 @@ export function ReadingScreen() {
   const navigate = useNavigate()
   const { state, unlockReadingLevels } = useApp()
   const profile = useActiveProfile()
+  const sharedReadings = useSharedReadings()
   const t = strings[state.settings.uiLang]
 
   const [levelId, setLevelId] = useState<number | null>(null)
@@ -41,7 +43,7 @@ export function ReadingScreen() {
   const inSession = isCustom || Boolean(level)
   const item = inSession ? items[idx] : undefined
   const finished = inSession && idx >= items.length
-  const sessionTitle = isCustom ? t.myReadings : level ? levelTitle(level.id, state.settings.uiLang) : ''
+  const sessionTitle = isCustom ? t.sharedReadings : level ? levelTitle(level.id, state.settings.uiLang) : ''
 
   function openLevel(id: number) {
     const lvl = readingLevels.find((l) => l.id === id)
@@ -54,7 +56,7 @@ export function ReadingScreen() {
 
   function openCustom() {
     setLevelId(CUSTOM_LEVEL_ID)
-    setItems(shuffleItems(state.customReadings.map((r) => ({ id: r.id, arabic: r.arabic, translit: r.translit }))))
+    setItems(shuffleItems(sharedReadings.map((r) => ({ id: r.id, arabic: r.arabic, translit: r.translit }))))
     setIdx(0)
     setRevealed(false)
   }
@@ -111,11 +113,11 @@ export function ReadingScreen() {
               </button>
             )
           })}
-          {state.customReadings.length > 0 && (
+          {sharedReadings.length > 0 && (
             <button type="button" className="reading-level reading-level--custom" onClick={openCustom}>
               <span className="reading-level__num">✦</span>
-              <span className="reading-level__title">{t.myReadings}</span>
-              <span className="reading-level__mark">{state.customReadings.length}</span>
+              <span className="reading-level__title">{t.sharedReadings}</span>
+              <span className="reading-level__mark">{sharedReadings.length}</span>
             </button>
           )}
         </div>

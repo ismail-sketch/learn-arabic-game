@@ -21,6 +21,22 @@ alter table public.learning_words add column if not exists emoji text;
 create index if not exists learning_words_public_idx
   on public.learning_words (scope, status, updated_at desc);
 
+-- Сочетания букв для тренажёра чтения. Добавляет только админ через
+-- /api/readings; видны всем семьям. Транскрипция хранится сразу с арабским
+-- текстом, чтобы не пересчитывать её на клиенте.
+create table if not exists public.learning_readings (
+  id uuid primary key default gen_random_uuid(),
+  arabic text not null,
+  translit text not null,
+  scope text not null default 'published' check (scope in ('private', 'published')),
+  status text not null default 'published' check (status in ('draft', 'checked', 'published', 'archived')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists learning_readings_public_idx
+  on public.learning_readings (scope, status, updated_at desc);
+
 -- Авторизация семей и роли. Создание пользователей выполняется только через
 -- Supabase Auth/Vercel API, а не из frontend.
 create table if not exists public.families (
@@ -68,10 +84,18 @@ alter table public.family_members add column if not exists active boolean not nu
 
 alter table public.learning_words enable row level security;
 
+alter table public.learning_readings enable row level security;
+
 -- Публичное приложение видит только опубликованные общие слова.
 drop policy if exists "published words are readable" on public.learning_words;
 create policy "published words are readable"
   on public.learning_words for select
+  using (scope = 'published' and status = 'published');
+
+-- Публичное приложение видит только опубликованные сочетания для чтения.
+drop policy if exists "published readings are readable" on public.learning_readings;
+create policy "published readings are readable"
+  on public.learning_readings for select
   using (scope = 'published' and status = 'published');
 
 -- Записи через Vercel API используют server-only service role key.
@@ -110,4 +134,9 @@ $$;
 drop trigger if exists learning_words_updated_at on public.learning_words;
 create trigger learning_words_updated_at
 before update on public.learning_words
+for each row execute function public.set_updated_at();
+
+drop trigger if exists learning_readings_updated_at on public.learning_readings;
+create trigger learning_readings_updated_at
+before update on public.learning_readings
 for each row execute function public.set_updated_at();

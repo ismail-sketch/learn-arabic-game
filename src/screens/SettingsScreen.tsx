@@ -27,9 +27,7 @@ export function SettingsScreen() {
     resetProgress,
     addCustomWord,
     setCustomWordImage,
-    removeCustomWord,
-    addCustomReading,
-    removeCustomReading
+    removeCustomWord
   } = useApp()
   const profile = useActiveProfile()
   const t = strings[state.settings.uiLang]
@@ -45,11 +43,6 @@ export function SettingsScreen() {
   const [wordError, setWordError] = useState('')
   const [wordNotice, setWordNotice] = useState('')
   const [rowBusyId, setRowBusyId] = useState<string | null>(null)
-
-  const [reading, setReading] = useState('')
-  const [translit, setTranslit] = useState('')
-  const [readingError, setReadingError] = useState('')
-  const [readingNotice, setReadingNotice] = useState('')
 
   const fileInput = useRef<HTMLInputElement | null>(null)
   /** 'form' — картинка для нового слова, иначе id слова из списка. */
@@ -163,24 +156,6 @@ export function SettingsScreen() {
     setFormImage(null)
     setWordError('')
     setWordNotice(`${t.wordSaved}: ${nextWord}`)
-  }
-
-  function submitReading(e: FormEvent) {
-    e.preventDefault()
-    const nextArabic = reading.trim()
-    const nextTranslit = translit.trim()
-    if (!nextArabic || !nextTranslit) return
-    const exists = state.customReadings.some((r) => r.arabic === nextArabic)
-    if (exists) {
-      setReadingError(t.readingExists)
-      setReadingNotice('')
-      return
-    }
-    setReadingError('')
-    addCustomReading(nextArabic, nextTranslit)
-    setReading('')
-    setTranslit('')
-    setReadingNotice(`${t.readingSaved}: ${nextArabic}`)
   }
 
   async function refreshApp() {
@@ -387,63 +362,6 @@ export function SettingsScreen() {
                 type="button"
                 className="danger"
                 onClick={() => deleteWord(w)}
-                aria-label={t.remove}
-              >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="card">
-        <h2 className="card__title">{t.myReadings}</h2>
-        <form className="word-form" onSubmit={(e) => void submitReading(e)}>
-          <label className="field">
-            <span>{t.readingArabicField}</span>
-            <input
-              value={reading}
-              onChange={(e) => {
-                setReading(e.target.value)
-                setReadingError('')
-                setReadingNotice('')
-              }}
-              placeholder="بَمَ"
-              lang="ar"
-              dir="rtl"
-            />
-          </label>
-          <label className="field">
-            <span>{t.readingTranslitField}</span>
-            <input
-              value={translit}
-              onChange={(e) => {
-                setTranslit(e.target.value)
-                setReadingError('')
-                setReadingNotice('')
-              }}
-              placeholder="бама"
-            />
-          </label>
-          {readingError && <p className="field-error">{readingError}</p>}
-          {readingNotice && <p className="field-ok">{readingNotice}</p>}
-          <BigButton type="submit" full>
-            ＋ {t.addReading}
-          </BigButton>
-        </form>
-
-        <ul className="word-list">
-          {state.customReadings.length === 0 && <li className="muted">{t.emptyReadings}</li>}
-          {state.customReadings.map((r) => (
-            <li key={r.id} className="word-list__item">
-              <span className="word-list__word lat" lang="ar" dir="rtl">
-                {r.arabic}
-              </span>
-              <span className="word-list__meaning">{r.translit}</span>
-              <button
-                type="button"
-                className="danger"
-                onClick={() => removeCustomReading(r.id)}
                 aria-label={t.remove}
               >
                 ✕
