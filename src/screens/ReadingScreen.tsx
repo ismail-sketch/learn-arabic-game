@@ -74,7 +74,7 @@ export function ReadingScreen() {
           <span className="lesson__spacer" />
         </header>
 
-        <div className="exercise">
+        <div className="exercise reading-menu__intro">
           <Sun size={92} face={state.settings.sunFace} mood="idle" />
           <h2 className="exercise__title">{t.readingTitle}</h2>
           <p className="exercise__hint">{t.readingHint}</p>

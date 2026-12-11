@@ -1565,6 +1565,12 @@ body {
   width: 100%;
 }
 
+/* В меню уровней заголовок не должен растягиваться, иначе карточки уезжают
+   в самый низ экрана. */
+.reading-menu__intro {
+  flex: 0 0 auto;
+}
+
 .reading-level {
   display: flex;
   flex-direction: column;
