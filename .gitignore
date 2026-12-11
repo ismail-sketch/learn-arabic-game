@@ -7,3 +7,6 @@ Thumbs.db
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# Локальные справочные материалы (книги, PDF)
+muallim_sani.pdf

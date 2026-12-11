@@ -113,6 +113,10 @@ export function GardenScreen() {
             <span className="garden-action__badge">{state.customWords.length}</span>
           )}
         </button>
+        <button type="button" className="garden-action garden-action--wide" onClick={() => navigate('/reading')}>
+          <span className="garden-action__icon">📚</span>
+          <span className="garden-action__label">{t.reading}</span>
+        </button>
       </div>
 
       <section className="map-section">

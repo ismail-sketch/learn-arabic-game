@@ -94,6 +94,17 @@ export interface Strings {
   wordExists: string
   refreshApp: string
   refreshAppHint: string
+  reading: string
+  readingTitle: string
+  readingHint: string
+  readingReadAloud: string
+  readingShow: string
+  readingDone: string
+  readingLevel: string
+  readingLevel1: string
+  readingLevel2: string
+  readingLevel3: string
+  readingLevel4: string
 }
 
 export const strings: Record<UiLang, Strings> = {
@@ -190,7 +201,18 @@ export const strings: Record<UiLang, Strings> = {
     wordSaved: 'Слово добавлено',
     wordExists: 'Такое слово уже есть',
     refreshApp: 'Обновить приложение',
-    refreshAppHint: 'Очистить кэш и загрузить свежую версию'
+    refreshAppHint: 'Очистить кэш и загрузить свежую версию',
+    reading: 'Чтение',
+    readingTitle: 'Читаем по слогам',
+    readingHint: 'Начни с буквы, потом переходи к словам',
+    readingReadAloud: 'Прочитай вслух',
+    readingShow: 'Показать, как читается',
+    readingDone: 'Уровень пройден!',
+    readingLevel: 'Уровень',
+    readingLevel1: 'Буква и огласовка',
+    readingLevel2: 'Две буквы',
+    readingLevel3: 'Три буквы',
+    readingLevel4: 'Четыре буквы'
   },
   ar: {
     appName: 'حديقة الحروف',
@@ -285,6 +307,17 @@ export const strings: Record<UiLang, Strings> = {
     wordSaved: 'تمت إضافة الكلمة',
     wordExists: 'هذه الكلمة موجودة بالفعل',
     refreshApp: 'تحديث التطبيق',
-    refreshAppHint: 'مسح ذاكرة التخزين وتحميل أحدث إصدار'
+    refreshAppHint: 'مسح ذاكرة التخزين وتحميل أحدث إصدار',
+    reading: 'القراءة',
+    readingTitle: 'نقرأ بالمقاطع',
+    readingHint: 'ابدأ بالحرف ثم انتقل إلى الكلمات',
+    readingReadAloud: 'اقرأ بصوتٍ عالٍ',
+    readingShow: 'اعرض كيف يُقرأ',
+    readingDone: 'أكملتَ المستوى!',
+    readingLevel: 'المستوى',
+    readingLevel1: 'الحرف والحركة',
+    readingLevel2: 'حرفان',
+    readingLevel3: 'ثلاثة أحرف',
+    readingLevel4: 'أربعة أحرف'
   }
 }

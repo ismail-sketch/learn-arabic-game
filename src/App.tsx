@@ -8,6 +8,7 @@ import { GardenScreen } from './screens/GardenScreen'
 import { LessonScreen } from './screens/LessonScreen'
 import { ReviewScreen } from './screens/ReviewScreen'
 import { WordGameScreen } from './screens/WordGameScreen'
+import { ReadingScreen } from './screens/ReadingScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { AuthScreen } from './screens/AuthScreen'
 import { AdminScreen } from './screens/AdminScreen'
@@ -63,6 +64,7 @@ function ProtectedRoutes() {
     <Route path="/lesson/:letterId" element={<LessonScreen />} />
     <Route path="/review" element={<ReviewScreen />} />
     <Route path="/words" element={<WordGameScreen />} />
+    <Route path="/reading" element={<ReadingScreen />} />
     <Route path="/settings" element={<SettingsScreen />} />
     <Route path="/admin" element={session.role === 'admin' ? <AdminScreen /> : <Navigate to="/" replace />} />
     <Route path="*" element={<Navigate to="/" replace />} />

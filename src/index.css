@@ -1556,6 +1556,91 @@ body {
   box-shadow: var(--shadow-sm), inset 0 0 0 3px #e58a8a;
 }
 
+/* ---------- Тренажёр чтения ---------- */
+
+.reading-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.reading-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 18px 10px;
+  border: none;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  transition: transform 0.12s ease;
+}
+
+.reading-level:active {
+  transform: scale(0.97);
+}
+
+.reading-level--locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reading-level__num {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--earth-deep);
+}
+
+.reading-level__title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.reading-level__mark {
+  min-height: 1.2em;
+  font-size: 1.1rem;
+  color: var(--leaf-deep);
+}
+
+.reading-stage {
+  width: min(86vw, 400px);
+  min-height: 170px;
+  padding: 22px 20px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fffdf6, #f7ead2);
+  box-shadow: var(--shadow), inset 0 0 0 3px #f0e0c4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.reading-stage__glyph {
+  font-family: var(--font-ar);
+  font-size: clamp(3rem, 13vw, 4.4rem);
+  line-height: 1.2;
+  color: #4a3a2a;
+  direction: rtl;
+}
+
+.reading-stage__translit {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--leaf-deep);
+  letter-spacing: 0.02em;
+}
+
+.garden-action--wide {
+  grid-column: 1 / -1;
+}
+
 /* ---------- Настройки ---------- */
 
 .settings__title {

@@ -24,6 +24,7 @@ const initialState: AppState = {
   profiles: [],
   activeProfileId: null,
   progressByProfile: {},
+  readingByProfile: {},
   customWords: [],
   settings: defaultSettings
 }
@@ -36,6 +37,7 @@ type Action =
   | { type: 'COMPLETE_LESSON'; profileId: string; letterId: string }
   | { type: 'RESET_PROGRESS'; profileId: string }
   | { type: 'REVIEW_BATCH'; profileId: string; results: Record<string, boolean> }
+  | { type: 'UNLOCK_READING_LEVELS'; profileId: string; unlockedLevels: number }
   | { type: 'ADD_CUSTOM_WORD'; word: CustomWord }
   | { type: 'SET_CUSTOM_WORD_IMAGE'; id: string; imageUrl: string }
   | { type: 'REMOVE_CUSTOM_WORD'; id: string }
@@ -102,6 +104,18 @@ function reducer(state: AppState, action: Action): AppState {
         }
       }
     }
+    case 'UNLOCK_READING_LEVELS': {
+      const current = state.readingByProfile[action.profileId]?.unlockedLevels ?? 1
+      return {
+        ...state,
+        readingByProfile: {
+          ...state.readingByProfile,
+          [action.profileId]: {
+            unlockedLevels: Math.max(current, action.unlockedLevels)
+          }
+        }
+      }
+    }
     case 'ADD_CUSTOM_WORD':
       return { ...state, customWords: [...state.customWords, action.word] }
     case 'SET_CUSTOM_WORD_IMAGE':
@@ -129,6 +143,7 @@ function normalizeState(parsed: AppState | null): AppState {
       profiles: parsed.profiles ?? [],
       activeProfileId: parsed.activeProfileId ?? null,
       progressByProfile: parsed.progressByProfile ?? {},
+      readingByProfile: parsed.readingByProfile ?? {},
       customWords: parsed.customWords ?? [],
       settings: { ...defaultSettings, ...(parsed.settings ?? {}) }
     }
@@ -145,6 +160,7 @@ interface Ctx {
   completeLesson: (letterId: string) => void
   resetProgress: () => void
   reviewBatch: (results: Record<string, boolean>) => void
+  unlockReadingLevels: (unlockedLevels: number) => void
   addCustomWord: (word: string, meaning: string, emoji: string, imageUrl?: string) => string
   setCustomWordImage: (id: string, imageUrl: string) => void
   removeCustomWord: (id: string) => void
@@ -289,6 +305,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
             type: 'REVIEW_BATCH',
             profileId: state.activeProfileId,
             results
+          })
+        }
+      },
+      unlockReadingLevels: (unlockedLevels) => {
+        if (state.activeProfileId) {
+          dispatch({
+            type: 'UNLOCK_READING_LEVELS',
+            profileId: state.activeProfileId,
+            unlockedLevels
           })
         }
       },

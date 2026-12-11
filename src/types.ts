@@ -21,6 +21,12 @@ export interface LetterProgress {
 
 export type Progress = Record<string, LetterProgress>
 
+/** Прогресс тренажёра чтения: сколько уровней уже открыто. */
+export interface ReadingProgress {
+  /** Количество открытых уровней (1-based, уровни открываются по порядку). */
+  unlockedLevels: number
+}
+
 /** Своё слово, добавленное родителем */
 export interface CustomWord {
   id: string
@@ -45,6 +51,7 @@ export interface AppState {
   profiles: Profile[]
   activeProfileId: string | null
   progressByProfile: Record<string, Progress>
+  readingByProfile: Record<string, ReadingProgress>
   customWords: CustomWord[]
   settings: Settings
 }
