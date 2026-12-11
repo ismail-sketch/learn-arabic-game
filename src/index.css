@@ -1614,6 +1614,12 @@ body {
   color: var(--leaf-deep);
 }
 
+.reading-level--custom {
+  grid-column: 1 / -1;
+  background: #f3f7ec;
+  box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--leaf);
+}
+
 .reading-stage {
   width: min(86vw, 400px);
   min-height: 170px;

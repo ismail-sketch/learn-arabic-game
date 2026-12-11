@@ -105,6 +105,13 @@ export interface Strings {
   readingLevel2: string
   readingLevel3: string
   readingLevel4: string
+  myReadings: string
+  readingArabicField: string
+  readingTranslitField: string
+  addReading: string
+  readingSaved: string
+  readingExists: string
+  emptyReadings: string
 }
 
 export const strings: Record<UiLang, Strings> = {
@@ -212,7 +219,14 @@ export const strings: Record<UiLang, Strings> = {
     readingLevel1: 'Буква и огласовка',
     readingLevel2: 'Две буквы',
     readingLevel3: 'Три буквы',
-    readingLevel4: 'Четыре буквы'
+    readingLevel4: 'Четыре буквы',
+    myReadings: 'Мои сочетания',
+    readingArabicField: 'Сочетание (арабский)',
+    readingTranslitField: 'Транскрипция (русский)',
+    addReading: 'Добавить сочетание',
+    readingSaved: 'Сочетание добавлено',
+    readingExists: 'Такое сочетание уже есть',
+    emptyReadings: 'Своих сочетаний пока нет'
   },
   ar: {
     appName: 'حديقة الحروف',
@@ -318,6 +332,13 @@ export const strings: Record<UiLang, Strings> = {
     readingLevel1: 'الحرف والحركة',
     readingLevel2: 'حرفان',
     readingLevel3: 'ثلاثة أحرف',
-    readingLevel4: 'أربعة أحرف'
+    readingLevel4: 'أربعة أحرف',
+    myReadings: 'تركيباتي',
+    readingArabicField: 'التركيبة (بالعربية)',
+    readingTranslitField: 'النطق (بالروسية)',
+    addReading: 'إضافة تركيبة',
+    readingSaved: 'تمت إضافة التركيبة',
+    readingExists: 'هذه التركيبة موجودة',
+    emptyReadings: 'لا توجد تركيبات خاصة بعد'
   }
 }

@@ -112,7 +112,7 @@ export const readingLevels: ReadingLevel[] = [
   }
 ]
 
-function shuffle<T>(arr: T[]): T[] {
+export function shuffleItems<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -130,5 +130,5 @@ export function getReadingLevel(id: number): ReadingLevel | undefined {
  * (фатха-касра-дамма одной буквы подряд), остальные перемешиваем.
  */
 export function buildSession(level: ReadingLevel): ReadingItem[] {
-  return level.id === 1 ? level.items : shuffle(level.items)
+  return level.id === 1 ? level.items : shuffleItems(level.items)
 }

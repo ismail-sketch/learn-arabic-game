@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
-import { readingLevels, buildSession, type ReadingItem } from '../data/syllables'
+import { readingLevels, buildSession, shuffleItems, type ReadingItem } from '../data/syllables'
 import { useApp, useActiveProfile } from '../state/AppState'
 import { strings } from '../data/i18n'
 import type { UiLang } from '../types'
@@ -14,6 +14,9 @@ function levelTitle(id: number, lang: UiLang): string {
   if (id === 3) return t.readingLevel3
   return t.readingLevel4
 }
+
+/** Специальный id сессии «Мои сочетания». */
+const CUSTOM_LEVEL_ID = 0
 
 /**
  * Тренажёр чтения. Общий для всех возрастов: ребёнок читает вслух пример,
@@ -33,15 +36,25 @@ export function ReadingScreen() {
   if (!profile) return <Navigate to="/" replace />
 
   const unlockedLevels = state.readingByProfile[profile.id]?.unlockedLevels ?? 1
-  const level = levelId ? readingLevels.find((l) => l.id === levelId) : undefined
-  const item = level ? items[idx] : undefined
-  const finished = Boolean(level) && idx >= items.length
+  const isCustom = levelId === CUSTOM_LEVEL_ID
+  const level = levelId && !isCustom ? readingLevels.find((l) => l.id === levelId) : undefined
+  const inSession = isCustom || Boolean(level)
+  const item = inSession ? items[idx] : undefined
+  const finished = inSession && idx >= items.length
+  const sessionTitle = isCustom ? t.myReadings : level ? levelTitle(level.id, state.settings.uiLang) : ''
 
   function openLevel(id: number) {
     const lvl = readingLevels.find((l) => l.id === id)
     if (!lvl) return
     setLevelId(id)
     setItems(buildSession(lvl))
+    setIdx(0)
+    setRevealed(false)
+  }
+
+  function openCustom() {
+    setLevelId(CUSTOM_LEVEL_ID)
+    setItems(shuffleItems(state.customReadings.map((r) => ({ id: r.id, arabic: r.arabic, translit: r.translit }))))
     setIdx(0)
     setRevealed(false)
   }
@@ -62,7 +75,7 @@ export function ReadingScreen() {
   }
 
   // ---- Меню уровней ----
-  if (!level) {
+  if (!inSession) {
     return (
       <div className="screen">
         <header className="lesson__head">
@@ -98,6 +111,13 @@ export function ReadingScreen() {
               </button>
             )
           })}
+          {state.customReadings.length > 0 && (
+            <button type="button" className="reading-level reading-level--custom" onClick={openCustom}>
+              <span className="reading-level__num">✦</span>
+              <span className="reading-level__title">{t.myReadings}</span>
+              <span className="reading-level__mark">{state.customReadings.length}</span>
+            </button>
+          )}
         </div>
       </div>
     )
@@ -117,7 +137,7 @@ export function ReadingScreen() {
 
         <div className="exercise lesson__done">
           <Sun size={120} face={state.settings.sunFace} mood="happy" />
-          <h2 className="exercise__title">{t.readingDone}</h2>
+          <h2 className="exercise__title">{isCustom ? t.wellDone : t.readingDone}</h2>
           <div className="lesson__star">⭐</div>
           <div className="lesson__buttons">
             <BigButton variant="soft" full onClick={backToMenu}>{t.done}</BigButton>
@@ -133,7 +153,7 @@ export function ReadingScreen() {
       <header className="lesson__head">
         <button className="back" type="button" onClick={backToMenu}>←</button>
         <div className="lesson__route">
-          <span className="lesson__route-label">{levelTitle(level.id, state.settings.uiLang)}</span>
+          <span className="lesson__route-label">{sessionTitle}</span>
           <div className="reading-progress">
             <span style={{ width: `${Math.round((idx / items.length) * 100)}%` }} />
           </div>
